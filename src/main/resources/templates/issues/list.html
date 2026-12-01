@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Issue records')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div>
+            <p class="eyebrow mb-2">Circulation</p>
+            <h1 class="h2 mb-1">Issue records</h1>
+            <p class="text-muted-custom mb-0" th:if="${isStaff}">Manage loans, returns, and renewals.</p>
+            <p class="text-muted-custom mb-0" th:unless="${isStaff}">Your borrowing history and current due dates.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/issues/overdue}" th:if="${isStaff}">Overdue records</a>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+
+    <section class="surface-card mb-4" th:if="${isStaff}">
+        <h2 class="section-title mb-3">Issue a book</h2>
+        <form class="row g-3 align-items-end" th:action="@{/issues}" th:object="${issueForm}"
+              method="post" novalidate>
+            <div class="col-12" th:if="${#fields.hasGlobalErrors()}">
+                <div class="alert alert-danger mb-0" role="alert">
+                    <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                </div>
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label" for="userId">Member ID</label>
+                <input class="form-control" id="userId" type="number" th:field="*{userId}" min="1" required
+                       th:classappend="${#fields.hasErrors('userId')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{userId}"></div>
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label" for="bookId">Book ID</label>
+                <input class="form-control" id="bookId" type="number" th:field="*{bookId}" min="1" required
+                       th:classappend="${#fields.hasErrors('bookId')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{bookId}"></div>
+            </div>
+            <div class="col-sm-2"><button class="btn btn-primary w-100" type="submit">Issue</button></div>
+        </form>
+    </section>
+
+    <section class="surface-card p-0 overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center gap-2 p-3 p-md-4">
+            <h2 class="section-title mb-0" th:if="${isStaff}">All loans</h2>
+            <h2 class="section-title mb-0" th:unless="${isStaff}">Your loans</h2>
+            <span class="text-muted-custom small" th:text="|${#lists.size(issueRecords)} record(s)|">0 records</span>
+        </div>
+        <div class="empty-state mx-3 mb-3" th:if="${#lists.isEmpty(issueRecords)}">
+            <p class="mb-0">No issue records to display.</p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(issueRecords)}">
+            <table class="table">
+                <thead><tr>
+                    <th th:if="${isStaff}">Member</th><th>Book</th><th>Issue date</th><th>Due date</th>
+                    <th>Returned</th><th>Status</th><th th:if="${isStaff}">Actions</th>
+                </tr></thead>
+                <tbody><tr th:each="issue : ${issueRecords}">
+                    <td th:if="${isStaff}" th:text="${issue.user.fullName}">Member</td>
+                    <td><a th:href="@{/books/{id}(id=${issue.book.id})}" th:text="${issue.book.title}">Book</a></td>
+                    <td th:text="${issue.issueDate}">Date</td>
+                    <td th:text="${issue.dueDate}">Date</td>
+                    <td th:text="${issue.returnDate ?: '—'}">—</td>
+                    <td><span class="status-pill"
+                              th:classappend="${issue.status.toString() == 'OVERDUE'} ? ' danger' : (${issue.status.toString() == 'RETURNED'} ? ' success' : '')"
+                              th:text="${issue.status}">Status</span></td>
+                    <td th:if="${isStaff}">
+                        <div class="action-stack" th:if="${issue.status.toString() == 'ISSUED' or issue.status.toString() == 'OVERDUE'}">
+                            <form th:action="@{/issues/{id}/return(id=${issue.id})}" method="post">
+                                <button class="btn btn-sm btn-primary" type="submit">Return</button>
+                            </form>
+                            <form th:if="${issue.status.toString() == 'ISSUED'}"
+                                  th:action="@{/issues/{id}/renew(id=${issue.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Renew</button>
+                            </form>
+                        </div>
+                        <span class="text-muted-custom" th:unless="${issue.status.toString() == 'ISSUED' or issue.status.toString() == 'OVERDUE'}">—</span>
+                    </td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container auth-shell">
+    <section class="auth-card p-4 p-md-5">
+        <p class="eyebrow mb-2">Welcome back</p>
+        <h1 class="h2 mb-2">Sign in to your account</h1>
+        <p class="text-muted-custom mb-4">Access your loans, reservations, and library profile.</p>
+        <div class="alert alert-danger" role="alert" th:if="${param.error}">
+            Email or password is incorrect, or the account is inactive.
+        </div>
+        <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-success" role="status" th:if="${param.logout}">
+            You have been signed out.
+        </div>
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="email">Email address</label>
+                <input class="form-control" id="email" name="email" type="email" autocomplete="username"
+                       required maxlength="254" autofocus>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-group">
+                    <input class="form-control" id="password" name="password" type="password"
+                           autocomplete="current-password" required>
+                    <button class="btn btn-outline-secondary" type="button" data-password-toggle="password"
+                            aria-label="Show password">Show</button>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit">Sign in</button>
+        </form>
+        <p class="text-center text-muted-custom mt-4 mb-0">
+            New to the library? <a th:href="@{/register}">Create a member account</a>
+        </p>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

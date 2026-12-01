@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fines')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div>
+            <p class="eyebrow mb-2">Account</p>
+            <h1 class="h2 mb-1" th:text="${unpaidView} ? 'Unpaid Fines' : 'Fine Records'">Fine Records</h1>
+            <p class="text-muted-custom mb-0" th:if="${isStaff}">Review fine balances and payment status.</p>
+            <p class="text-muted-custom mb-0" th:unless="${isStaff}">Your fine balances and payment status.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:if="${unpaidView}" th:href="@{/fines}">View all fines</a>
+        <a class="btn btn-outline-primary" th:unless="${unpaidView}" th:href="@{/fines/unpaid}">View unpaid fines</a>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+    <section class="surface-card p-0 overflow-hidden">
+        <div class="empty-state m-3" th:if="${#lists.isEmpty(fines)}">
+            <span class="empty-state-mark" aria-hidden="true">✓</span>
+            <p class="mb-0" th:text="${unpaidView} ? 'No unpaid fines to display.' : 'No fine records to display.'">
+                No fine records to display.
+            </p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(fines)}">
+            <table class="table">
+                <thead><tr>
+                    <th th:if="${isStaff}">Member</th><th>Book</th><th>Amount</th><th>Payment</th><th th:if="${isStaff}">Action</th>
+                </tr></thead>
+                <tbody><tr th:each="fine : ${fines}">
+                    <td th:if="${isStaff}" th:text="${fine.issueRecord.user.fullName}">Member</td>
+                    <td th:text="${fine.issueRecord.book.title}">Book</td>
+                    <td class="fw-semibold text-nowrap" th:text="|₹${fine.amount}|">₹0.00</td>
+                    <td>
+                        <span class="status-pill success" th:if="${fine.paid}">Paid</span>
+                        <span class="status-pill warning" th:unless="${fine.paid}">Unpaid</span>
+                    </td>
+                    <td th:if="${isStaff}">
+                        <form th:if="${!fine.paid and fine.issueRecord.returnDate != null}"
+                              th:action="@{/fines/{id}/paid(id=${fine.id})}" method="post"
+                              onsubmit="return confirm('Are you sure you want to mark this fine as paid?')">
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Mark paid</button>
+                        </form>
+                        <span class="small text-muted-custom"
+                              th:if="${!fine.paid and fine.issueRecord.returnDate == null}">Available after return</span>
+                        <span class="text-muted-custom" th:if="${fine.paid}">—</span>
+                    </td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

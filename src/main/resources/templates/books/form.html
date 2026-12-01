@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${formTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <div class="page-heading">
+        <p class="eyebrow mb-2">Catalogue management</p>
+        <h1 class="h2 mb-1" th:text="${formTitle}">Book details</h1>
+        <p class="text-muted-custom mb-0">Enter the bibliographic details and inventory count.</p>
+    </div>
+    <section class="surface-card">
+        <form class="row g-3" th:action="@{${formAction}}" th:object="${bookForm}" method="post" novalidate>
+            <div class="col-12" th:if="${#fields.hasGlobalErrors()}">
+                <div class="alert alert-danger mb-0" role="alert">
+                    <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="title">Title</label>
+                <input class="form-control" id="title" type="text" th:field="*{title}" required maxlength="200"
+                       th:classappend="${#fields.hasErrors('title')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{title}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="author">Author</label>
+                <input class="form-control" id="author" type="text" th:field="*{author}" required maxlength="150"
+                       th:classappend="${#fields.hasErrors('author')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{author}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="isbn">ISBN</label>
+                <input class="form-control" id="isbn" type="text" th:field="*{isbn}" required maxlength="20"
+                       th:classappend="${#fields.hasErrors('isbn')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{isbn}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="publisher">Publisher</label>
+                <input class="form-control" id="publisher" type="text" th:field="*{publisher}" maxlength="150"
+                       th:classappend="${#fields.hasErrors('publisher')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{publisher}"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="category">Category</label>
+                <input class="form-control" id="category" type="text" th:field="*{category}" maxlength="100"
+                       th:classappend="${#fields.hasErrors('category')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{category}"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="edition">Edition</label>
+                <input class="form-control" id="edition" type="text" th:field="*{edition}" maxlength="50"
+                       th:classappend="${#fields.hasErrors('edition')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{edition}"></div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="totalCopies">Total copies</label>
+                <input class="form-control" id="totalCopies" type="number" th:field="*{totalCopies}"
+                       min="0" required th:classappend="${#fields.hasErrors('totalCopies')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{totalCopies}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="shelfLocation">Shelf location</label>
+                <input class="form-control" id="shelfLocation" type="text" th:field="*{shelfLocation}" maxlength="50"
+                       th:classappend="${#fields.hasErrors('shelfLocation')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{shelfLocation}"></div>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                <button class="btn btn-primary" type="submit">Save book</button>
+                <a class="btn btn-outline-primary" th:href="@{/books}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

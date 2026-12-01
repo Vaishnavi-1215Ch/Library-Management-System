@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reservations')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading">
+        <p class="eyebrow mb-2">Reading queue</p>
+        <h1 class="h2 mb-1">Reservations</h1>
+        <p class="text-muted-custom mb-0" th:if="${isStaff}">Review and update pending book reservations.</p>
+        <p class="text-muted-custom mb-0" th:unless="${isStaff}">Reserve a book that currently has no available copies.</p>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+
+    <section class="surface-card mb-4" th:unless="${isStaff}">
+        <h2 class="section-title mb-2">Reserve an unavailable book</h2>
+        <p class="text-muted-custom small">Enter a book ID from the catalogue. Reservations are accepted only when no copies are available.</p>
+        <form class="row g-3 align-items-end" th:action="@{/reservations}" th:object="${reservationForm}"
+              method="post" novalidate>
+            <div class="col-sm-8 col-md-6">
+                <label class="form-label" for="bookId">Book ID</label>
+                <input class="form-control" id="bookId" type="number" th:field="*{bookId}" min="1" required
+                       th:classappend="${#fields.hasErrors('bookId')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{bookId}"></div>
+            </div>
+            <div class="col-sm-4 col-md-3">
+                <button class="btn btn-primary w-100" type="submit">Place reservation</button>
+            </div>
+            <div class="col-12" th:if="${#fields.hasGlobalErrors()}">
+                <div class="alert alert-danger mb-0" role="alert">
+                    <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="surface-card p-0 overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center gap-2 p-3 p-md-4">
+            <h2 class="section-title mb-0" th:if="${isStaff}">All reservations</h2>
+            <h2 class="section-title mb-0" th:unless="${isStaff}">Your reservations</h2>
+            <span class="text-muted-custom small" th:text="|${#lists.size(reservations)} reservation(s)|">0 reservations</span>
+        </div>
+        <div class="empty-state mx-3 mb-3" th:if="${#lists.isEmpty(reservations)}">
+            <p class="mb-0">No reservations to display.</p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(reservations)}">
+            <table class="table">
+                <thead><tr>
+                    <th th:if="${isStaff}">Member</th><th>Book</th><th>Date</th><th>Status</th><th th:if="${isStaff}">Actions</th>
+                </tr></thead>
+                <tbody><tr th:each="reservation : ${reservations}">
+                    <td th:if="${isStaff}" th:text="${reservation.user.fullName}">Member</td>
+                    <td><a th:href="@{/books/{id}(id=${reservation.book.id})}"
+                           th:text="${reservation.book.title}">Book</a></td>
+                    <td th:text="${#temporals.format(reservation.reservationDate, 'dd MMM yyyy')}">Date</td>
+                    <td>
+                        <span class="status-pill"
+                              th:classappend="${reservation.status.toString() == 'PENDING'} ? ' warning' : (${reservation.status.toString() == 'FULFILLED'} ? ' success' : '')"
+                              th:text="${reservation.status}">Status</span>
+                    </td>
+                    <td th:if="${isStaff}">
+                        <form class="d-flex gap-2" th:if="${reservation.status.toString() == 'PENDING'}"
+                              th:action="@{/reservations/{id}/status(id=${reservation.id})}"
+                              th:object="${reservationStatusForm}" method="post">
+                            <label class="visually-hidden" th:for="|status-${reservation.id}|">New status</label>
+                            <select class="form-select form-select-sm" th:field="*{status}"
+                                    th:id="|status-${reservation.id}|">
+                                <option th:each="status : ${reservationStatuses}" th:value="${status}"
+                                        th:text="${status}"></option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary text-nowrap" type="submit">Update</button>
+                        </form>
+                        <span class="text-muted-custom" th:unless="${reservation.status.toString() == 'PENDING'}">—</span>
+                    </td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

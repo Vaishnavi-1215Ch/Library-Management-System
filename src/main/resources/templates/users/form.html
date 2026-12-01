@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading">
+        <p class="eyebrow mb-2">Account</p>
+        <h1 class="h2 mb-1">Edit profile</h1>
+        <p class="text-muted-custom mb-0">Update your contact details. Role and account status are managed separately.</p>
+    </header>
+    <section class="surface-card">
+        <form class="row g-3" th:action="@{/users/{id}/edit(id=${userId})}"
+              th:object="${userForm}" method="post" novalidate>
+            <div class="col-12" th:if="${#fields.hasGlobalErrors()}">
+                <div class="alert alert-danger mb-0" role="alert">
+                    <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="fullName">Full name</label>
+                <input class="form-control" id="fullName" type="text" th:field="*{fullName}" required maxlength="100"
+                       autocomplete="name" th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="email">Email address</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" required maxlength="254"
+                       autocomplete="email" th:classappend="${#fields.hasErrors('email')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" id="phone" type="tel" th:field="*{phone}" maxlength="20"
+                       autocomplete="tel" th:classappend="${#fields.hasErrors('phone')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{phone}"></div>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                <button class="btn btn-primary" type="submit">Save changes</button>
+                <a class="btn btn-outline-primary" th:href="@{/users/{id}(id=${userId})}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book details')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <p class="mb-3"><a th:href="@{/books}">← Back to catalogue</a></p>
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+    <section class="surface-card">
+        <div class="row g-4 align-items-start">
+            <div class="col-md-4 col-lg-3">
+                <div class="book-cover" aria-hidden="true">▤</div>
+            </div>
+            <div class="col-md-8 col-lg-9">
+                <p class="eyebrow mb-2" th:text="${book.category ?: 'Library collection'}">Category</p>
+                <h1 class="h2 mb-2" th:text="${book.title}">Book title</h1>
+                <p class="lead text-muted-custom" th:text="|by ${book.author}|">by Author</p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="status-pill success" th:if="${book.availableCopies > 0}">
+                        <span class="availability-dot"></span>
+                        <span th:text="|${book.availableCopies} of ${book.totalCopies} copies available|">Available</span>
+                    </span>
+                    <span class="status-pill danger" th:unless="${book.availableCopies > 0}">
+                        <span class="availability-dot unavailable"></span>No copies currently available
+                    </span>
+                </div>
+                <dl class="row mb-4">
+                    <dt class="col-sm-3 text-muted-custom">ISBN</dt><dd class="col-sm-9" th:text="${book.isbn}"></dd>
+                    <dt class="col-sm-3 text-muted-custom">Publisher</dt><dd class="col-sm-9" th:text="${book.publisher ?: '—'}"></dd>
+                    <dt class="col-sm-3 text-muted-custom">Edition</dt><dd class="col-sm-9" th:text="${book.edition ?: '—'}"></dd>
+                    <dt class="col-sm-3 text-muted-custom">Shelf location</dt><dd class="col-sm-9" th:text="${book.shelfLocation ?: '—'}"></dd>
+                </dl>
+                <div class="action-stack">
+                    <a class="btn btn-primary" th:if="${isStaff}"
+                       th:href="@{/books/{id}/edit(id=${book.id})}">Edit book</a>
+                    <form th:if="${isStaff}" th:action="@{/books/{id}/delete(id=${book.id})}" method="post"
+                          data-confirm="Delete this book? Books with borrowing or reservation history cannot be deleted.">
+                        <button class="btn btn-outline-danger" type="submit">Delete book</button>
+                    </form>
+                    <form th:if="${authenticated and !isStaff and book.availableCopies == 0}"
+                          th:action="@{/reservations}" method="post">
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+                        <button class="btn btn-primary" type="submit">Reserve this book</button>
+                    </form>
+                    <a class="btn btn-outline-primary" th:if="${authenticated and !isStaff and book.availableCopies > 0}"
+                       th:href="@{/reservations}">View reservations</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

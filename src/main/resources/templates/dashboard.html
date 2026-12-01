@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div>
+            <p class="eyebrow mb-2" th:text="${dashboardRole}">Dashboard</p>
+            <h1 class="h2 mb-1">Welcome back, <span th:text="${profile.fullName}">Reader</span></h1>
+            <p class="text-muted-custom mb-0">Here is your library at a glance.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/books}">Browse catalogue</a>
+    </header>
+
+    <section th:if="${dashboardRole == 'ADMIN'}">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3"><article class="stat-card">
+                <div class="stat-label">Total books</div><p class="stat-value" th:text="${totalBooks}">0</p>
+                <div class="stat-note">In the catalogue</div>
+            </article></div>
+            <div class="col-6 col-xl-3"><article class="stat-card">
+                <div class="stat-label">Total users</div><p class="stat-value" th:text="${totalUsers}">0</p>
+                <div class="stat-note">Registered accounts</div>
+            </article></div>
+            <div class="col-6 col-xl-3"><article class="stat-card">
+                <div class="stat-label">Books on loan</div><p class="stat-value" th:text="${issuedBooks}">0</p>
+                <div class="stat-note">Active issue records</div>
+            </article></div>
+            <div class="col-6 col-xl-3"><article class="stat-card">
+                <div class="stat-label">Overdue</div><p class="stat-value" th:text="${overdueBooks}">0</p>
+                <div class="stat-note">Loans past their due date</div>
+            </article></div>
+        </div>
+        <section class="surface-card">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                <div><p class="eyebrow mb-1">Finance overview</p><h2 class="section-title mb-0">Fine statistics</h2></div>
+                <a th:href="@{/fines}" class="btn btn-sm btn-outline-primary">Manage fines</a>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <div class="stat-label">Fine records</div><div class="h4 mt-1 mb-0" th:text="${fineCount}">0</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-label">Unpaid records</div><div class="h4 mt-1 mb-0" th:text="${unpaidFineCount}">0</div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="stat-label">Total / unpaid balance</div>
+                    <div class="fw-semibold mt-1">
+                        <span th:text="|₹${totalFineAmount}|">₹0.00</span>
+                        <span class="text-muted-custom"> / </span>
+                        <span th:text="|₹${unpaidFineAmount}|">₹0.00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <nav class="d-flex flex-wrap gap-2 mt-4" aria-label="Administration">
+            <a class="btn btn-primary" th:href="@{/books}">Manage books</a>
+            <a class="btn btn-outline-primary" th:href="@{/users}">Manage users</a>
+            <a class="btn btn-outline-primary" th:href="@{/issues}">Circulation</a>
+            <a class="btn btn-outline-primary" th:href="@{/reservations}">Reservations</a>
+        </nav>
+    </section>
+
+    <section th:if="${dashboardRole == 'LIBRARIAN'}">
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4"><article class="stat-card">
+                <div class="stat-label">Catalogue books</div><p class="stat-value" th:text="${totalBooks}">0</p>
+                <a th:href="@{/books}" class="small">Manage catalogue</a>
+            </article></div>
+            <div class="col-sm-4"><article class="stat-card">
+                <div class="stat-label">Books on loan</div><p class="stat-value" th:text="${issuedBooks}">0</p>
+                <a th:href="@{/issues}" class="small">Issue and return</a>
+            </article></div>
+            <div class="col-sm-4"><article class="stat-card">
+                <div class="stat-label">Overdue loans</div><p class="stat-value" th:text="${#lists.size(overdueRecords)}">0</p>
+                <a th:href="@{/issues/overdue}" class="small">Review overdue records</a>
+            </article></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <section class="surface-card h-100">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="section-title mb-0">Overdue records</h2>
+                        <a th:href="@{/issues/overdue}" class="small">View all</a>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(overdueRecords)}">
+                        <span class="empty-state-mark" aria-hidden="true">✓</span>
+                        <p class="mb-0">There are no overdue loans right now.</p>
+                    </div>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(overdueRecords)}">
+                        <table class="table">
+                            <thead><tr><th>Member</th><th>Book</th><th>Due</th></tr></thead>
+                            <tbody><tr th:each="issue : ${overdueRecords}">
+                                <td th:text="${issue.user.fullName}">Member</td>
+                                <td th:text="${issue.book.title}">Book</td>
+                                <td th:text="${issue.dueDate}">Date</td>
+                            </tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-5">
+                <section class="surface-card h-100">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="section-title mb-0">Pending reservations</h2>
+                        <a th:href="@{/reservations}" class="small">Manage</a>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(pendingReservations)}">
+                        <span class="empty-state-mark" aria-hidden="true">↗</span>
+                        <p class="mb-0">No pending reservations.</p>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(pendingReservations)}">
+                        <li class="list-group-item px-0" th:each="reservation : ${pendingReservations}">
+                            <div class="fw-semibold" th:text="${reservation.book.title}">Book</div>
+                            <div class="small text-muted-custom">
+                                <span th:text="${reservation.user.fullName}">Member</span>
+                                · <span th:text="${#temporals.format(reservation.reservationDate, 'dd MMM yyyy')}">Date</span>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <section th:if="${dashboardRole == 'MEMBER'}">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <section class="surface-card h-100">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="profile-mark" aria-hidden="true"
+                             th:text="${#strings.substring(profile.fullName, 0, 1)}">R</div>
+                        <div><p class="eyebrow mb-1">Your profile</p><h2 class="section-title mb-0">Library member</h2></div>
+                    </div>
+                    <div class="fw-semibold" th:text="${profile.fullName}">Member name</div>
+                    <div class="text-muted-custom" th:text="${profile.email}">member@example.com</div>
+                    <div class="mt-3"><span class="status-pill success">Active member</span></div>
+                    <a class="btn btn-sm btn-outline-primary mt-3"
+                       th:href="@{/users/{id}(id=${profile.id})}">View profile</a>
+                </section>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <article class="stat-card">
+                    <div class="stat-label">Currently borrowed</div>
+                    <p class="stat-value" th:text="${#lists.size(memberIssues)}">0</p>
+                    <div class="stat-note">Active loans</div>
+                </article>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <article class="stat-card">
+                    <div class="stat-label">Unpaid fines</div>
+                    <p class="stat-value" th:text="|₹${memberUnpaidFineAmount}|">₹0.00</p>
+                    <div class="stat-note" th:text="|${#lists.size(memberFines)} unpaid fine record(s)|">No unpaid fines</div>
+                </article>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <section class="surface-card h-100">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="section-title mb-0">Your borrowed books</h2>
+                        <a th:href="@{/issues}" class="small">All records</a>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(memberIssues)}">
+                        <span class="empty-state-mark" aria-hidden="true">▤</span>
+                        <p class="mb-0">You have no books checked out.</p>
+                    </div>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(memberIssues)}">
+                        <table class="table">
+                            <thead><tr><th>Book</th><th>Due date</th><th>Status</th></tr></thead>
+                            <tbody><tr th:each="issue : ${memberIssues}">
+                                <td>
+                                    <a th:href="@{/books/{id}(id=${issue.book.id})}" th:text="${issue.book.title}">Book</a>
+                                </td>
+                                <td th:text="${issue.dueDate}">Date</td>
+                                <td>
+                                    <span class="status-pill"
+                                          th:classappend="${issue.status.toString() == 'OVERDUE'} ? ' danger' : ' success'"
+                                          th:text="${issue.status}">Status</span>
+                                </td>
+                            </tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-5">
+                <section class="surface-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="section-title mb-0">Unpaid fines</h2>
+                        <a th:href="@{/fines/unpaid}" class="small">Details</a>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(memberFines)}">
+                        <p class="mb-0">You have no unpaid fines.</p>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(memberFines)}">
+                        <li class="list-group-item px-0 d-flex justify-content-between gap-3"
+                            th:each="fine : ${memberFines}">
+                            <span th:text="${fine.issueRecord.book.title}">Book</span>
+                            <strong th:text="|₹${fine.amount}|">₹0.00</strong>
+                        </li>
+                    </ul>
+                </section>
+                <section class="surface-card">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="section-title mb-0">Your reservations</h2>
+                        <a th:href="@{/reservations}" class="small">Manage</a>
+                    </div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(memberReservations)}">
+                        <p class="mb-0">You have no reservations.</p>
+                    </div>
+                    <ul class="list-group list-group-flush" th:unless="${#lists.isEmpty(memberReservations)}">
+                        <li class="list-group-item px-0 d-flex justify-content-between gap-3"
+                            th:each="reservation : ${memberReservations}">
+                            <span th:text="${reservation.book.title}">Book</span>
+                            <span class="status-pill" th:text="${reservation.status}">Status</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

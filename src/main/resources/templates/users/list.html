@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading">
+        <p class="eyebrow mb-2">Administration</p>
+        <h1 class="h2 mb-1">Library users</h1>
+        <p class="text-muted-custom mb-0">Review member and staff account details.</p>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <section class="surface-card p-0 overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center gap-2 p-3 p-md-4">
+            <h2 class="section-title mb-0">Accounts</h2>
+            <span class="text-muted-custom small" th:text="|${#lists.size(users)} account(s)|">0 accounts</span>
+        </div>
+        <div class="empty-state mx-3 mb-3" th:if="${#lists.isEmpty(users)}">
+            <p class="mb-0">No user accounts to display.</p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(users)}">
+            <table class="table">
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Account</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td class="fw-semibold" th:text="${user.fullName}">Name</td>
+                    <td th:text="${user.email}">Email</td>
+                    <td><span class="status-pill" th:text="${user.role}">Role</span></td>
+                    <td>
+                        <span class="status-pill success" th:if="${user.active}">Active</span>
+                        <span class="status-pill danger" th:unless="${user.active}">Inactive</span>
+                    </td>
+                    <td><a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/users/{id}(id=${user.id})}">Details</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

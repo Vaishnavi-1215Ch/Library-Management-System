@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Request error')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <section class="surface-card error-card mx-auto text-center">
+        <p class="eyebrow">Something went wrong</p>
+        <h1 class="h2">Unable to complete the request</h1>
+        <p class="text-muted-custom" th:text="${message}">The requested operation could not be completed.</p>
+        <a class="btn btn-primary" th:href="@{/}">Return home</a>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

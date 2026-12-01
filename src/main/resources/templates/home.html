@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Welcome')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <section class="hero-panel p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="hero-content">
+                    <p class="eyebrow text-info-emphasis mb-3">A place for curious minds</p>
+                    <h1 class="display-4 hero-title mb-3">Find your next<br class="d-none d-md-block"> great read.</h1>
+                    <p class="lead mb-4">
+                        Your campus library, thoughtfully connected. Explore the collection, keep track of your loans,
+                        and make more room for discovery.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-light btn-lg" th:href="@{/books}">Browse the catalogue</a>
+                        <a class="btn btn-outline-light btn-lg" th:unless="${authenticated}" th:href="@{/login}">
+                            Sign in
+                        </a>
+                        <a class="btn btn-outline-light btn-lg" th:if="${authenticated}" th:href="@{/dashboard}">
+                            Go to dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-flex justify-content-center" aria-hidden="true">
+                <div class="hero-mark">N</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4 align-items-stretch">
+        <div class="col-md-4">
+            <article class="surface-card h-100">
+                <span class="eyebrow">01 · Discover</span>
+                <h2 class="section-title mt-2">Explore the collection</h2>
+                <p class="text-muted-custom mb-3">Search by title, author, category, or ISBN and check availability.</p>
+                <a class="fw-semibold" th:href="@{/books}">Open catalogue <span aria-hidden="true">→</span></a>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="surface-card h-100">
+                <span class="eyebrow">02 · Borrow</span>
+                <h2 class="section-title mt-2">Keep your reading close</h2>
+                <p class="text-muted-custom mb-0">Sign in to view due dates, renew eligible loans, and manage reservations.</p>
+            </article>
+        </div>
+        <div class="col-md-4">
+            <article class="surface-card h-100">
+                <span class="eyebrow">03 · Connect</span>
+                <h2 class="section-title mt-2">Your library account</h2>
+                <p class="text-muted-custom mb-3">A member account keeps your library activity and profile in one place.</p>
+                <a class="fw-semibold" th:unless="${authenticated}" th:href="@{/register}">
+                    Create a member account <span aria-hidden="true">→</span>
+                </a>
+                <a class="fw-semibold" th:if="${authenticated}" th:href="@{/dashboard}">
+                    View your dashboard <span aria-hidden="true">→</span>
+                </a>
+            </article>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container auth-shell">
+    <section class="auth-card p-4 p-md-5">
+        <p class="eyebrow mb-2">Become a member</p>
+        <h1 class="h2 mb-2">Create your account</h1>
+        <p class="text-muted-custom mb-4">Join to manage your reading and borrowing activity.</p>
+        <form th:action="@{/register}" th:object="${registrationForm}" method="post" novalidate>
+            <div class="alert alert-danger" role="alert" th:if="${#fields.hasGlobalErrors()}">
+                <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fullName">Full name</label>
+                <input class="form-control" id="fullName" type="text" th:field="*{fullName}" required maxlength="100"
+                       autocomplete="name" th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="email">Email address</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" required maxlength="254"
+                       autocomplete="email" th:classappend="${#fields.hasErrors('email')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-group">
+                    <input class="form-control" id="password" name="password" type="password" required
+                           minlength="8" maxlength="72" autocomplete="new-password"
+                           th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'">
+                    <button class="btn btn-outline-secondary" type="button" data-password-toggle="password"
+                            aria-label="Show password">Show</button>
+                </div>
+                <div class="form-text">Use at least 8 characters.</div>
+                <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}"
+                     th:errors="*{password}"></div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="phone">Phone <span class="text-muted-custom">(optional)</span></label>
+                <input class="form-control" id="phone" type="tel" th:field="*{phone}" maxlength="20"
+                       autocomplete="tel" th:classappend="${#fields.hasErrors('phone')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{phone}"></div>
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit">Create member account</button>
+        </form>
+        <p class="text-center text-muted-custom mt-4 mb-0">
+            Already registered? <a th:href="@{/login}">Sign in</a>
+        </p>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User profile')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <p class="mb-3"><a th:if="${isStaff}" th:href="@{/users}">← Back to users</a>
+        <a th:unless="${isStaff}" th:href="@{/dashboard}">← Back to dashboard</a></p>
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <section class="surface-card">
+        <div class="d-flex flex-column flex-sm-row justify-content-between gap-3 mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="profile-mark" aria-hidden="true"
+                     th:text="${#strings.substring(user.fullName, 0, 1)}">U</div>
+                <div>
+                    <p class="eyebrow mb-1">Library account</p>
+                    <h1 class="h2 mb-0" th:text="${user.fullName}">User</h1>
+                </div>
+            </div>
+            <div class="action-stack">
+                <a class="btn btn-outline-primary" th:href="@{/users/{id}/edit(id=${user.id})}">Edit profile</a>
+                <form th:if="${isStaff and user.active}" th:action="@{/users/{id}/deactivate(id=${user.id})}"
+                      method="post" data-confirm="Deactivate this account?">
+                    <button class="btn btn-outline-danger" type="submit">Deactivate account</button>
+                </form>
+            </div>
+        </div>
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted-custom py-2">Email</dt>
+            <dd class="col-sm-9 py-2" th:text="${user.email}"></dd>
+            <dt class="col-sm-3 text-muted-custom py-2">Phone</dt>
+            <dd class="col-sm-9 py-2" th:text="${user.phone ?: '—'}"></dd>
+            <dt class="col-sm-3 text-muted-custom py-2">Role</dt>
+            <dd class="col-sm-9 py-2"><span class="status-pill" th:text="${user.role}"></span></dd>
+            <dt class="col-sm-3 text-muted-custom py-2">Account status</dt>
+            <dd class="col-sm-9 py-2">
+                <span class="status-pill success" th:if="${user.active}">Active</span>
+                <span class="status-pill danger" th:unless="${user.active}">Inactive</span>
+            </dd>
+            <dt class="col-sm-3 text-muted-custom py-2">Member since</dt>
+            <dd class="col-sm-9 py-2" th:text="${user.createdAt}"></dd>
+        </dl>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

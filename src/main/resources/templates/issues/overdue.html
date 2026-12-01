@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Overdue loans')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading">
+        <p class="eyebrow mb-2">Circulation</p>
+        <h1 class="h2 mb-1">Overdue loans</h1>
+        <p class="text-muted-custom mb-0">Loans whose due date has passed and have not yet been returned.</p>
+    </header>
+    <section class="surface-card p-0 overflow-hidden">
+        <div class="empty-state m-3" th:if="${#lists.isEmpty(issueRecords)}">
+            <span class="empty-state-mark" aria-hidden="true">✓</span>
+            <p class="mb-0">There are no overdue loans.</p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(issueRecords)}">
+            <table class="table">
+                <thead><tr><th>Member</th><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th></tr></thead>
+                <tbody><tr th:each="issue : ${issueRecords}">
+                    <td th:text="${issue.user.fullName}">Member</td>
+                    <td><a th:href="@{/books/{id}(id=${issue.book.id})}" th:text="${issue.book.title}">Book</a></td>
+                    <td th:text="${issue.issueDate}">Date</td>
+                    <td class="fw-semibold" th:text="${issue.dueDate}">Date</td>
+                    <td><span class="status-pill danger" th:text="${issue.status}">OVERDUE</span></td>
+                </tr></tbody>
+            </table>
+        </div>
+    </section>
+    <a class="btn btn-outline-primary mt-3" th:href="@{/issues}">Back to issue records</a>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

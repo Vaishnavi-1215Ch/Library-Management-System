@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Book catalogue')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div>
+            <p class="eyebrow mb-2">Explore</p>
+            <h1 class="h2 mb-1">Book catalogue</h1>
+            <p class="text-muted-custom mb-0">Search the collection and check what is available to borrow.</p>
+        </div>
+        <a class="btn btn-primary" th:if="${isStaff}" th:href="@{/books/new}">Add a book</a>
+    </header>
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+
+    <section class="surface-card mb-4">
+        <form class="row g-3 align-items-end" th:action="@{/books/search}" method="get">
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="title">Title</label>
+                <input class="form-control" id="title" type="search" name="title" th:value="${titleQuery}"
+                       placeholder="Search title">
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <label class="form-label" for="author">Author</label>
+                <input class="form-control" id="author" type="search" name="author" th:value="${authorQuery}"
+                       placeholder="Search author">
+            </div>
+            <div class="col-md-6 col-xl-2">
+                <label class="form-label" for="category">Category</label>
+                <input class="form-control" id="category" type="search" name="category" th:value="${categoryQuery}"
+                       placeholder="Category">
+            </div>
+            <div class="col-md-6 col-xl-2">
+                <label class="form-label" for="isbn">ISBN</label>
+                <input class="form-control" id="isbn" type="search" name="isbn" th:value="${isbnQuery}"
+                       placeholder="ISBN">
+            </div>
+            <div class="col-xl-2 d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1" type="submit">Search</button>
+                <a class="btn btn-outline-primary" th:href="@{/books}" aria-label="Clear search">Clear</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="surface-card p-0 overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center gap-2 p-3 p-md-4">
+            <h2 class="section-title mb-0">Collection</h2>
+            <span class="text-muted-custom small" th:text="|${#lists.size(books)} result(s)|">0 results</span>
+        </div>
+        <div class="empty-state mx-3 mb-3" th:if="${#lists.isEmpty(books)}">
+            <span class="empty-state-mark" aria-hidden="true">⌕</span>
+            <h3 class="h6 text-dark">No books found</h3>
+            <p class="mb-0">Try another search or clear the filters.</p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(books)}">
+            <table class="table">
+                <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Availability</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="book : ${books}">
+                    <td class="fw-semibold" th:text="${book.title}">Book title</td>
+                    <td th:text="${book.author}">Author</td>
+                    <td th:text="${book.category ?: '—'}">Category</td>
+                    <td class="text-nowrap" th:text="${book.isbn}">ISBN</td>
+                    <td>
+                        <span class="status-pill success" th:if="${book.availableCopies > 0}">
+                            <span class="availability-dot"></span>
+                            <span th:text="|${book.availableCopies} available|">Available</span>
+                        </span>
+                        <span class="status-pill danger" th:unless="${book.availableCopies > 0}">
+                            <span class="availability-dot unavailable"></span>Unavailable
+                        </span>
+                    </td>
+                    <td><a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/books/{id}(id=${book.id})}">Details</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
