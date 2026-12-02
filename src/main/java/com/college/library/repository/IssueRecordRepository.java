@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -26,6 +27,10 @@ public interface IssueRecordRepository extends JpaRepository<IssueRecord, Long> 
     List<IssueRecord> findByStatus(IssueStatus status);
 
     List<IssueRecord> findByDueDateBeforeAndStatus(LocalDate dueDate, IssueStatus status);
+
+    @EntityGraph(attributePaths = {"user", "book"})
+    List<IssueRecord> findByDueDateLessThanEqualAndReturnDateIsNullAndStatusIn(
+            LocalDate dueDate, Collection<IssueStatus> statuses);
 
     boolean existsByUserAndBookAndStatusIn(User user, Book book, Collection<IssueStatus> statuses);
 

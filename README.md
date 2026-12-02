@@ -80,6 +80,47 @@ java -jar target/library-management-system-0.0.1-SNAPSHOT.jar
 The daily fine rate is configured by `library.fine.daily-rate` in
 `src/main/resources/application.properties`.
 
+## Automatic book-return reminders
+
+The application checks every day at **9:00 AM Asia/Kolkata** for unreturned
+issues due today or earlier. Set `LIBRARY_REMINDER_CRON` to a Spring cron
+expression to change the time (for example, `0 30 8 * * *` for 8:30 AM).
+Reminder delivery records are added to the existing MySQL database by the
+current Hibernate `ddl-auto=update` schema strategy. No existing records are
+deleted or reset.
+
+Email uses Spring Boot Mail and requires these environment variables:
+
+| Variable | Description |
+| --- | --- |
+| `SMTP_HOST` | SMTP server hostname |
+| `SMTP_PORT` | SMTP server port (defaults to `587`) |
+| `SMTP_USERNAME` | SMTP account username |
+| `SMTP_PASSWORD` | SMTP account password |
+| `REMINDER_EMAIL_FROM` | Optional sender address; defaults to the SMTP server's sender |
+
+SMS uses MSG91 Flow and is **disabled by default**. To enable it, first obtain
+an approved Indian DLT template/flow and sender configuration from MSG91, then
+provide all of the following environment variables:
+
+| Variable | Description |
+| --- | --- |
+| `MSG91_ENABLED` | Set to `true` only after the approved flow and credentials are configured |
+| `MSG91_AUTH_KEY` | MSG91 API authentication key |
+| `MSG91_FLOW_ID` | Approved MSG91 Flow/template ID |
+| `MSG91_SENDER_ID` | Approved sender ID |
+
+The approved Flow must accept `VAR1` (member name), `VAR2` (book title), and
+`VAR3` (due date in `dd MMM yyyy` format). The member's mobile number must be
+a 10-digit Indian number, optionally prefixed with `91`. Do not put SMTP
+passwords, MSG91 keys, or other credentials in this file or source control.
+
+Each issue and due-date pair has a unique delivery record with separate email
+and SMS completion timestamps. A successful channel is not resent, while a
+failed channel is retried on the next scheduled run. If the application is
+offline on the due date, an eligible unreturned issue is picked up on its next
+run.
+
 ## Staff account provisioning
 
 There is no staff registration route or staff-role management screen.
