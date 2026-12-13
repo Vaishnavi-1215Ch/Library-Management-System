@@ -53,6 +53,17 @@ class HomeControllerViewTest {
     private UserRepository userRepository;
 
     @Test
+    void homeOffersSeparateAdminAndStudentLoginOptions() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("home"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Admin Login")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Student Login")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/login/admin\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/login/student\"")));
+    }
+
+    @Test
     void rendersAdminDashboardWithDataBackedStatistics() throws Exception {
         when(userService.getUserByEmail("admin@example.com")).thenReturn(createUser(UserRole.ADMIN));
         when(issueRecordService.findOverdueRecords()).thenReturn(List.of());

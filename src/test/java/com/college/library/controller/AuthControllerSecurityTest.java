@@ -20,9 +20,12 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import com.college.library.config.PasswordEncoderConfig;
 import com.college.library.config.SecurityConfiguration;
@@ -46,6 +49,21 @@ class AuthControllerSecurityTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @Test
+    void adminLoginPageAndStudentLoginPageAreDistinct() throws Exception {
+        mockMvc.perform(get("/login/admin"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/login"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Admin Login")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/login/admin\"")));
+
+        mockMvc.perform(get("/login/student"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("auth/login"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Student Login")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/login/student\"")));
+    }
 
     @Test
     void validRegistrationRedirectsWithoutReturningPassword() throws Exception {
@@ -86,6 +104,87 @@ class AuthControllerSecurityTest {
     }
 
     @Test
+    void adminCanUseAdminPortalAndMemberCanUseStudentPortal() throws Exception {
+        when(userRepository.findByEmail("admin@example.com"))
+                .thenReturn(Optional.of(loginUser("admin@example.com", "valid-test-password", true, UserRole.ADMIN)));
+        mockMvc.perform(post("/login/admin")
+                        .with(csrf())
+                        .param("email", "admin@example.com")
+                        .param("password", "valid-test-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dashboard"));
+
+        when(userRepository.findByEmail("member@example.com"))
+                .thenReturn(Optional.of(loginUser("member@example.com", "valid-test-password", true)));
+        mockMvc.perform(post("/login/student")
+                        .with(csrf())
+                        .param("email", "member@example.com")
+                        .param("password", "valid-test-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dashboard"));
+    }
+
+    @Test
+    void adminCreatedByUserServiceAuthenticatesThroughSpringSecurity() throws Exception {
+        String rawPassword = "new-admin-test-password";
+        when(userRepository.existsByEmail("new-admin@example.com")).thenReturn(false);
+        when(userRepository.save(org.mockito.ArgumentMatchers.any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        User createdAdmin = new UserService(userRepository, passwordEncoder)
+                .createAdmin("New Admin", " NEW-ADMIN@Example.com ", rawPassword);
+        when(userRepository.findByEmail("new-admin@example.com"))
+                .thenReturn(Optional.of(createdAdmin));
+
+        assertEquals("new-admin@example.com", createdAdmin.getEmail());
+        assertEquals(UserRole.ADMIN, createdAdmin.getRole());
+        assertTrue(passwordEncoder.matches(rawPassword, createdAdmin.getPassword()));
+
+        MvcResult result = mockMvc.perform(post("/login/admin")
+                        .with(csrf())
+                        .param("email", "NEW-ADMIN@EXAMPLE.COM")
+                        .param("password", rawPassword))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/dashboard"))
+                .andReturn();
+
+        MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(session);
+        assertNotNull(session.getAttribute("SPRING_SECURITY_CONTEXT"));
+    }
+
+    @Test
+    void librarianCannotSignInThroughStudentPortal() throws Exception {
+        when(userRepository.findByEmail("librarian@example.com"))
+                .thenReturn(Optional.of(loginUser("librarian@example.com", "valid-test-password", true,
+                        UserRole.LIBRARIAN)));
+
+        MvcResult result = mockMvc.perform(post("/login/student")
+                        .with(csrf())
+                        .param("email", "librarian@example.com")
+                        .param("password", "valid-test-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login/student?roleError"))
+                .andReturn();
+
+        MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
+        assertTrue(session == null || session.isInvalid());
+    }
+
+    @Test
+    void memberCannotSignInThroughAdminPortal() throws Exception {
+        when(userRepository.findByEmail("member@example.com"))
+                .thenReturn(Optional.of(loginUser("member@example.com", "valid-test-password", true)));
+
+        mockMvc.perform(post("/login/admin")
+                        .with(csrf())
+                        .param("email", "member@example.com")
+                        .param("password", "valid-test-password"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login/admin?roleError"));
+    }
+
+    @Test
     void invalidLoginIsRejectedWithoutAuthenticatedSession() throws Exception {
         when(userRepository.findByEmail("member@example.com"))
                 .thenReturn(Optional.of(loginUser("member@example.com", "valid-test-password", true)));
@@ -112,7 +211,7 @@ class AuthControllerSecurityTest {
                         .param("email", "member@example.com")
                         .param("password", "valid-test-password"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?error"));
+                        .andExpect(redirectedUrl("/login?inactive"));
     }
 
     @Test
@@ -157,10 +256,14 @@ class AuthControllerSecurityTest {
     }
 
     private User loginUser(String email, String rawPassword, boolean active) {
+        return loginUser(email, rawPassword, active, UserRole.MEMBER);
+    }
+
+    private User loginUser(String email, String rawPassword, boolean active, UserRole role) {
         User user = new User();
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(rawPassword));
-        user.setRole(UserRole.MEMBER);
+        user.setRole(role);
         user.setActive(active);
         return user;
     }

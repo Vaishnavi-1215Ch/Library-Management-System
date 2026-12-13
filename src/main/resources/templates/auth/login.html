@@ -1,21 +1,29 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<head th:replace="~{fragments/layout :: head(${loginTitle})}"></head>
 <body>
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main class="page-main container auth-shell">
     <section class="auth-card p-4 p-md-5">
-        <p class="eyebrow mb-2">Welcome back</p>
-        <h1 class="h2 mb-2">Sign in to your account</h1>
-        <p class="text-muted-custom mb-4">Access your loans, reservations, and library profile.</p>
+        <p class="eyebrow mb-2" th:text="${loginType == 'admin' ? 'Library staff portal' : loginType == 'student' ? 'Campus member portal' : 'Welcome back'}">
+            Welcome back
+        </p>
+        <h1 class="h2 mb-2" th:text="${loginTitle}">Sign in to your account</h1>
+        <p class="text-muted-custom mb-4" th:text="${loginDescription}">Access your library account and dashboard.</p>
         <div class="alert alert-danger" role="alert" th:if="${param.error}">
-            Email or password is incorrect, or the account is inactive.
+            Email or password is incorrect. Check your details and try again.
+        </div>
+        <div class="alert alert-danger" role="alert" th:if="${param.inactive}">
+            This account is inactive. Please contact the library administrator.
+        </div>
+        <div class="alert alert-danger" role="alert" th:if="${param.roleError}">
+            This account does not have access to this login. Choose the correct portal and try again.
         </div>
         <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
         <div class="alert alert-success" role="status" th:if="${param.logout}">
             You have been signed out.
         </div>
-        <form th:action="@{/login}" method="post">
+        <form th:action="@{${loginAction}}" method="post">
             <div class="mb-3">
                 <label class="form-label" for="email">Email address</label>
                 <input class="form-control" id="email" name="email" type="email" autocomplete="username"
@@ -32,9 +40,12 @@
             </div>
             <button class="btn btn-primary btn-lg w-100" type="submit">Sign in</button>
         </form>
-        <p class="text-center text-muted-custom mt-4 mb-0">
-            New to the library? <a th:href="@{/register}">Create a member account</a>
-        </p>
+        <div class="login-navigation d-flex flex-wrap justify-content-between gap-2 mt-4">
+            <a th:href="@{/}">← Home</a>
+            <a th:if="${loginType != 'admin'}" th:href="@{/login/admin}">Admin Login</a>
+            <a th:if="${loginType != 'student'}" th:href="@{/login/student}">Student Login</a>
+            <a th:if="${loginType == 'student'}" th:href="@{/register}">Create a member account</a>
+        </div>
     </section>
 </main>
 <div th:replace="~{fragments/layout :: footer}"></div>

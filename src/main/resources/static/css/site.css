@@ -161,6 +161,66 @@ a:hover {
     box-shadow: 0 0.35rem 1.25rem rgb(16 38 63 / 4%);
 }
 
+.portal-card {
+    display: flex;
+    min-height: 10rem;
+    align-items: center;
+    gap: 1.1rem;
+    padding: clamp(1.1rem, 3vw, 1.6rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    color: var(--ink);
+    background: var(--white);
+    box-shadow: 0 0.35rem 1.25rem rgb(16 38 63 / 5%);
+    text-decoration: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.portal-card:hover,
+.portal-card:focus-visible {
+    border-color: #9fb6cb;
+    color: var(--ink);
+    box-shadow: 0 0.8rem 1.7rem rgb(16 38 63 / 10%);
+    transform: translateY(-2px);
+}
+
+.portal-icon {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 1rem;
+    color: var(--navy);
+    background: var(--blue-pale);
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.portal-icon.student {
+    color: #19613e;
+    background: var(--success-pale);
+}
+
+.portal-copy {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.portal-title {
+    color: var(--navy);
+    font-size: 1.3rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+}
+
+.portal-arrow {
+    margin-left: auto;
+    color: var(--blue);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
 .surface-card {
     padding: clamp(1.1rem, 3vw, 1.65rem);
 }
@@ -309,6 +369,11 @@ a:hover {
     border-radius: 1.2rem;
     background: var(--white);
     box-shadow: 0 1rem 2.5rem rgb(16 38 63 / 8%);
+}
+
+.login-navigation {
+    font-size: 0.9rem;
+    font-weight: 650;
 }
 
 .error-card {

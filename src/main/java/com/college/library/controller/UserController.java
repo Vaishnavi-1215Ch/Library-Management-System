@@ -89,8 +89,12 @@ public class UserController {
     @PreAuthorize("hasAnyRole('ADMIN', 'LIBRARIAN')")
     @PostMapping("/users/{id}/deactivate")
     public String deactivateUser(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        userService.deactivateUser(id);
-        redirectAttributes.addFlashAttribute("success", "User deactivated.");
+        try {
+            userService.deactivateUser(id);
+            redirectAttributes.addFlashAttribute("success", "User deactivated.");
+        } catch (IllegalStateException exception) {
+            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        }
         return "redirect:/users/" + id;
     }
 

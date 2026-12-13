@@ -29,7 +29,16 @@
         <div class="collapse navbar-collapse" id="mainNavigation">
             <ul class="navbar-nav me-auto ms-lg-4">
                 <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">Home</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" th:href="@{/books}">Catalogue</a>
+                </li>
+                <li class="nav-item" th:unless="${authenticated}">
+                    <a class="nav-link" th:href="@{/login/admin}">Admin Login</a>
+                </li>
+                <li class="nav-item" th:unless="${authenticated}">
+                    <a class="nav-link" th:href="@{/login/student}">Student Login</a>
                 </li>
                 <li class="nav-item" th:if="${authenticated}">
                     <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
@@ -51,9 +60,6 @@
                 </li>
             </ul>
             <div class="d-flex align-items-lg-center gap-2 py-3 py-lg-0">
-                <a class="btn btn-outline-light btn-sm" th:unless="${authenticated}" th:href="@{/login}">
-                    Sign in
-                </a>
                 <a class="btn btn-light btn-sm" th:unless="${authenticated}" th:href="@{/register}">
                     Join the library
                 </a>

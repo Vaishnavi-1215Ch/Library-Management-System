@@ -24,7 +24,29 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String login() {
+    public String login(Model model) {
+        model.addAttribute("loginType", null);
+        model.addAttribute("loginAction", "/login");
+        model.addAttribute("loginTitle", "Sign in to your account");
+        model.addAttribute("loginDescription", "Access your library account and dashboard.");
+        return "auth/login";
+    }
+
+    @GetMapping("/login/admin")
+    public String adminLogin(Model model) {
+        model.addAttribute("loginType", "admin");
+        model.addAttribute("loginAction", "/login/admin");
+        model.addAttribute("loginTitle", "Admin Login");
+        model.addAttribute("loginDescription", "Sign in to manage your campus library.");
+        return "auth/login";
+    }
+
+    @GetMapping("/login/student")
+    public String studentLogin(Model model) {
+        model.addAttribute("loginType", "student");
+        model.addAttribute("loginAction", "/login/student");
+        model.addAttribute("loginTitle", "Student Login");
+        model.addAttribute("loginDescription", "Sign in to access your loans and reservations.");
         return "auth/login";
     }
 

@@ -8,17 +8,12 @@
         <div class="row align-items-center g-4">
             <div class="col-lg-8">
                 <div class="hero-content">
-                    <p class="eyebrow text-info-emphasis mb-3">A place for curious minds</p>
-                    <h1 class="display-4 hero-title mb-3">Find your next<br class="d-none d-md-block"> great read.</h1>
+                    <p class="eyebrow text-info-emphasis mb-3">Your campus library, connected</p>
+                    <h1 class="display-4 hero-title mb-3">Welcome to the<br class="d-none d-md-block"> library.</h1>
                     <p class="lead mb-4">
-                        Your campus library, thoughtfully connected. Explore the collection, keep track of your loans,
-                        and make more room for discovery.
+                        Sign in to manage the collection or pick up where you left off with your reading.
                     </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <a class="btn btn-light btn-lg" th:href="@{/books}">Browse the catalogue</a>
-                        <a class="btn btn-outline-light btn-lg" th:unless="${authenticated}" th:href="@{/login}">
-                            Sign in
-                        </a>
+                    <div class="d-flex flex-wrap gap-2" th:if="${authenticated}">
                         <a class="btn btn-outline-light btn-lg" th:if="${authenticated}" th:href="@{/dashboard}">
                             Go to dashboard
                         </a>
@@ -27,6 +22,40 @@
             </div>
             <div class="col-lg-4 d-none d-lg-flex justify-content-center" aria-hidden="true">
                 <div class="hero-mark">N</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-5" th:unless="${authenticated}">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+            <div>
+                <p class="eyebrow mb-2">Choose your portal</p>
+                <h2 class="section-title mb-0">How would you like to sign in?</h2>
+            </div>
+            <a class="fw-semibold" th:href="@{/books}">Browse the catalogue <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <a class="portal-card" th:href="@{/login/admin}">
+                    <span class="portal-icon" aria-hidden="true">A</span>
+                    <span class="portal-copy">
+                        <span class="eyebrow">Library staff</span>
+                        <span class="portal-title">Admin Login</span>
+                        <span class="text-muted-custom">Manage books, users, circulation, and library operations.</span>
+                    </span>
+                    <span class="portal-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a class="portal-card" th:href="@{/login/student}">
+                    <span class="portal-icon student" aria-hidden="true">S</span>
+                    <span class="portal-copy">
+                        <span class="eyebrow">Campus members</span>
+                        <span class="portal-title">Student Login</span>
+                        <span class="text-muted-custom">View your borrowed books, due dates, fines, and reservations.</span>
+                    </span>
+                    <span class="portal-arrow" aria-hidden="true">→</span>
+                </a>
             </div>
         </div>
     </section>
@@ -44,7 +73,10 @@
             <article class="surface-card h-100">
                 <span class="eyebrow">02 · Borrow</span>
                 <h2 class="section-title mt-2">Keep your reading close</h2>
-                <p class="text-muted-custom mb-0">Sign in to view due dates, renew eligible loans, and manage reservations.</p>
+                <p class="text-muted-custom mb-3">Sign in to view due dates, renew eligible loans, and manage reservations.</p>
+                <a class="fw-semibold" th:unless="${authenticated}" th:href="@{/login/student}">
+                    Student Login <span aria-hidden="true">→</span>
+                </a>
             </article>
         </div>
         <div class="col-md-4">

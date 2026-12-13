@@ -7,6 +7,7 @@
     <p class="mb-3"><a th:if="${isStaff}" th:href="@{/users}">← Back to users</a>
         <a th:unless="${isStaff}" th:href="@{/dashboard}">← Back to dashboard</a></p>
     <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
     <section class="surface-card">
         <div class="d-flex flex-column flex-sm-row justify-content-between gap-3 mb-4">
             <div class="d-flex align-items-center gap-3">
@@ -19,7 +20,8 @@
             </div>
             <div class="action-stack">
                 <a class="btn btn-outline-primary" th:href="@{/users/{id}/edit(id=${user.id})}">Edit profile</a>
-                <form th:if="${isStaff and user.active}" th:action="@{/users/{id}/deactivate(id=${user.id})}"
+                <form th:if="${isStaff and user.active and user.role != 'ADMIN'}"
+                      th:action="@{/users/{id}/deactivate(id=${user.id})}"
                       method="post" data-confirm="Deactivate this account?">
                     <button class="btn btn-outline-danger" type="submit">Deactivate account</button>
                 </form>

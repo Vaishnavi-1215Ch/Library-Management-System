@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Admins')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="page-main container">
+    <header class="page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        <div>
+            <p class="eyebrow mb-2">Administration</p>
+            <h1 class="h2 mb-1">Manage Admins</h1>
+            <p class="text-muted-custom mb-0">Create administrator accounts and review their active status.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/dashboard}">Back to dashboard</a>
+    </header>
+
+    <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+
+    <section class="surface-card mb-4">
+        <p class="eyebrow mb-2">Administrator access</p>
+        <h2 class="section-title mb-3">Create New Admin</h2>
+        <form class="row g-3" th:action="@{/admin/admins}" th:object="${adminForm}" method="post" novalidate>
+            <div class="col-12" th:if="${#fields.hasGlobalErrors()}">
+                <div class="alert alert-danger mb-0" role="alert">
+                    <p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="fullName">Full name</label>
+                <input class="form-control" id="fullName" type="text" th:field="*{fullName}" required maxlength="100"
+                       autocomplete="name" th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="email">Email address</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" required maxlength="254"
+                       autocomplete="email" th:classappend="${#fields.hasErrors('email')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" type="password" th:field="*{password}" required
+                       minlength="8" maxlength="72" autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{password}"></div>
+                <div class="form-text">Use 8-72 characters.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="confirmPassword">Confirm password</label>
+                <input class="form-control" id="confirmPassword" type="password" th:field="*{confirmPassword}"
+                       required minlength="8" maxlength="72" autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('confirmPassword')} ? ' is-invalid'">
+                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+                <button class="btn btn-primary" type="submit">Create admin account</button>
+                <a class="btn btn-outline-primary" th:href="@{/dashboard}">Cancel</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="surface-card p-0 overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center gap-2 p-3 p-md-4">
+            <div>
+                <p class="eyebrow mb-1">Admin directory</p>
+                <h2 class="section-title mb-0">Admin accounts</h2>
+            </div>
+            <span class="text-muted-custom small" th:text="|${#lists.size(admins)} account(s)|">0 accounts</span>
+        </div>
+        <div class="empty-state mx-3 mb-3" th:if="${#lists.isEmpty(admins)}">
+            <p class="mb-0">No admin accounts to display.</p>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(admins)}">
+            <table class="table">
+                <thead><tr><th>Full name</th><th>Email</th><th>Account status</th><th>Action</th></tr></thead>
+                <tbody>
+                <tr th:each="admin : ${admins}">
+                    <td class="fw-semibold" th:text="${admin.fullName}">Admin name</td>
+                    <td th:text="${admin.email}">admin@example.com</td>
+                    <td>
+                        <span class="status-pill success" th:if="${admin.active}">Active</span>
+                        <span class="status-pill danger" th:unless="${admin.active}">Inactive</span>
+                    </td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/admin/admins/{id}/password(id=${admin.id})}">Reset password</a>
+                        <form th:if="${admin.active and admin.email != currentAdminEmail and activeAdminCount > 1}"
+                              th:action="@{/admin/admins/{id}/deactivate(id=${admin.id})}" method="post">
+                            <button class="btn btn-sm btn-outline-danger" type="submit"
+                                    onclick="return confirm('Deactivate this admin account?');">
+                                Deactivate
+                            </button>
+                        </form>
+                        <span class="text-muted-custom small" th:if="${admin.active and admin.email == currentAdminEmail}">
+                            Current account
+                        </span>
+                        <span class="text-muted-custom small"
+                              th:if="${admin.active and admin.email != currentAdminEmail and activeAdminCount <= 1}">
+                            Last active admin
+                        </span>
+                        <span class="text-muted-custom small" th:unless="${admin.active}">No action available</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
